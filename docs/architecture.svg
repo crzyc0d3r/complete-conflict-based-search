@@ -1,246 +1,170 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="790" viewBox="0 0 1280 790" role="img" aria-labelledby="title description">
-  <title id="title">Complete Conflict-Based Search (CBS*) Architecture and Two-Phase Low-Level Search Flow</title>
-  <desc id="description">Architecture diagram of Complete Conflict-Based Search (CBS*) showing the high-level best-first constraint tree with FirstConflict scanning, helpful-bypass replanning, Algorithm 2 structural joint-loop detection, merge-and-restart infeasibility certification and fresh-root restart, shared constrained low-level replanning, and the two-phase complete joint low-level A* planner transitioning from time-expanded search to timeless shortest-path search.</desc>
-  <style>
-    :root {
-      color-scheme: light dark;
-    }
-    .canvas-bg { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
-    .band-hl { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.5; }
-    .band-ll { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.5; }
-    .title-text { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
-    .subtitle-text { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #475569; text-anchor: middle; }
-    .band-label { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px; fill: #334155; }
-    .box-ct { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.6; }
-    .box-bypass { fill: #ecfdf5; stroke: #059669; stroke-width: 1.6; }
-    .box-loop { fill: #fff7ed; stroke: #d97706; stroke-width: 1.6; }
-    .box-merge { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.6; }
-    .box-ll { fill: #eef2ff; stroke: #4f46e5; stroke-width: 1.6; }
-    .box-title { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
-    .box-line { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.8px; fill: #1e293b; text-anchor: middle; }
-    .edge-main { fill: none; stroke: #334155; stroke-width: 1.8; }
-    .edge-bypass { fill: none; stroke: #059669; stroke-width: 1.9; }
-    .edge-loop { fill: none; stroke: #dc2626; stroke-width: 1.9; }
-    .edge-ll { fill: none; stroke: #4f46e5; stroke-width: 1.8; stroke-dasharray: 5 4; }
-    .edge-ll-solid { fill: none; stroke: #4f46e5; stroke-width: 1.8; }
-    .edge-label { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #334155; }
-    .edge-label-bypass { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #047857; }
-    .edge-label-loop { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #b91c1c; }
-    .edge-label-ll { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #4338ca; }
-    .legend-text { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #334155; }
-    .marker-main { fill: #334155; }
-    .marker-bypass { fill: #059669; }
-    .marker-loop { fill: #dc2626; }
-    .marker-ll { fill: #4f46e5; }
-
-    @media (prefers-color-scheme: dark) {
-      .canvas-bg { fill: #0b1220; stroke: #334155; }
-      .band-hl { fill: #0f172a; stroke: #475569; }
-      .band-ll { fill: #111827; stroke: #475569; }
-      .title-text { fill: #f8fafc; }
-      .subtitle-text { fill: #94a3b8; }
-      .band-label { fill: #cbd5e1; }
-      .box-ct { fill: #172554; stroke: #60a5fa; }
-      .box-bypass { fill: #064e3b; stroke: #34d399; }
-      .box-loop { fill: #451a03; stroke: #fbbf24; }
-      .box-merge { fill: #450a0a; stroke: #f87171; }
-      .box-ll { fill: #1e1b4b; stroke: #818cf8; }
-      .box-title { fill: #f8fafc; }
-      .box-line { fill: #e2e8f0; }
-      .edge-main { stroke: #cbd5e1; }
-      .edge-bypass { stroke: #34d399; }
-      .edge-loop { stroke: #f87171; }
-      .edge-ll { stroke: #818cf8; }
-      .edge-ll-solid { stroke: #818cf8; }
-      .edge-label { fill: #cbd5e1; }
-      .edge-label-bypass { fill: #6ee7b7; }
-      .edge-label-loop { fill: #fca5a5; }
-      .edge-label-ll { fill: #a5b4fc; }
-      .legend-text { fill: #cbd5e1; }
-      .marker-main { fill: #cbd5e1; }
-      .marker-bypass { fill: #34d399; }
-      .marker-loop { fill: #f87171; }
-      .marker-ll { fill: #818cf8; }
-    }
-  </style>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1154" viewBox="0 0 960 1154" role="img" aria-labelledby="title description" font-family="Segoe UI">
+  <title id="title">Complete Conflict-Based Search for multiple agents</title>
+  <desc id="description">Plan each agent's path, then pop the cheapest constraint-tree node from OPEN.
+    Return optimal paths if no conflict remains. For a vertex conflict or edge swap, try a bypass at equal cost that reduces conflicts.
+    Otherwise split the branch unless the groups repeat a joint state after an earlier split. A repeat triggers a merge and restart.
+    If the merged group cannot find an unconstrained path, there is no solution. The joint A* planner tracks time through the constraint horizon and uses a finite configuration graph afterward.</desc>
   <defs>
-    <marker id="arrow-main" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" class="marker-main" />
-    </marker>
-    <marker id="arrow-bypass" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" class="marker-bypass" />
-    </marker>
-    <marker id="arrow-loop" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" class="marker-loop" />
-    </marker>
-    <marker id="arrow-ll" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.2 L 9 5 L 0 8.8 z" class="marker-ll" />
-    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; }
+      .heading { font-size: 29px; font-weight: 700; letter-spacing: -.6px; }
+      .label { font-size: 24px; font-weight: 650; letter-spacing: -.3px; }
+      .detail { font-size: 20px; font-weight: 400; fill: #c0cfe2; }
+      .route { font-size: 19px; font-weight: 600; }
+      .ink { fill: #f1f5fc; }
+      .terminal { fill: #dae8fa; }
+      .reverse { fill: #10213a; }
+      .teal { color: #57e0cb; fill: currentColor; }
+      .blue { color: #8eb5ff; fill: currentColor; }
+      .orange { color: #ffad79; fill: currentColor; }
+      .neutral { color: #c1d4ea; fill: currentColor; }
+      .teal-panel { fill: #103633; stroke: #347d74; stroke-width: 1.5; }
+      .blue-panel { fill: #192e50; stroke: #466a9d; stroke-width: 1.5; }
+      .pool { fill: #203249; stroke: #849db9; stroke-width: 2; }
+    </style>
   </defs>
-
-  <!-- Canvas Background -->
-  <rect x="2" y="2" width="1276" height="786" rx="14" class="canvas-bg" />
-
-  <!-- Title Banner -->
-  <text x="640" y="34" class="title-text">Complete Conflict-Based Search (CBS*) Architecture</text>
-  <text x="640" y="56" class="subtitle-text">High-Level Constraint Tree with Structural Joint-Loop Merging and Two-Phase Complete Low-Level A*</text>
-
-  <!-- Upper Band: High-Level CBS* Constraint Tree -->
-  <rect x="24" y="74" width="1232" height="398" rx="12" class="band-hl" />
-  <text x="44" y="96" class="band-label">HIGH-LEVEL CONSTRAINT TREE (cbs_star.py)</text>
-
-  <!-- Box 1: OPEN Priority Queue -->
-  <rect x="44" y="144" width="236" height="112" rx="9" class="box-ct" />
-  <text x="162" y="168" class="box-title">OPEN Priority Queue</text>
-  <text x="162" y="190" class="box-line">Key: (cost, !bypass, F, id)</text>
-  <text x="162" y="208" class="box-line">Modes: SOL / SOC / Makespan</text>
-  <text x="162" y="226" class="box-line">Pop min-cost CT node N</text>
-  <text x="162" y="244" class="box-line">Branch-local C, M, H</text>
-
-  <!-- Box 2: FirstConflict -->
-  <rect x="332" y="144" width="236" height="112" rx="9" class="box-ct" />
-  <text x="450" y="168" class="box-title">FirstConflict(N.Pi)</text>
-  <text x="450" y="190" class="box-line">Scan t = 0, 1, ..., T_max</text>
-  <text x="450" y="208" class="box-line">Vertex before edge-swap</text>
-  <text x="450" y="226" class="box-line">Lexicographic IDs i &lt; j</text>
-  <text x="450" y="244" class="box-line">Goal-clamped loc(a, t)</text>
-
-  <!-- Box 2b: SOLVED -->
-  <rect x="332" y="300" width="236" height="72" rx="9" class="box-bypass" />
-  <text x="450" y="324" class="box-title">SOLVED (Optimal)</text>
-  <text x="450" y="345" class="box-line">Verified conflict-free Pi</text>
-  <text x="450" y="362" class="box-line">Exact optimal SOL / SOC / MS</text>
-
-  <!-- Box 3: ReplanAndBypass -->
-  <rect x="622" y="144" width="252" height="112" rx="9" class="box-bypass" />
-  <text x="748" y="168" class="box-title">ReplanAndBypass(N, chi)</text>
-  <text x="748" y="190" class="box-line">Zero-cost replan under C U {c}</text>
-  <text x="748" y="208" class="box-line">Accept iff F(N'.Pi) &lt; F(N.Pi)</text>
-  <text x="748" y="226" class="box-line">Preserves H, C, M unchanged</text>
-  <text x="748" y="244" class="box-line">Reuses replans on split</text>
-
-  <!-- Box 4: DetectJointLoop (Alg. 2) -->
-  <rect x="960" y="144" width="276" height="112" rx="9" class="box-loop" />
-  <text x="1098" y="168" class="box-title">DetectJointLoop (Alg. 2)</text>
-  <text x="1098" y="190" class="box-line">Check tau = H(sig(chi)) &lt; t</text>
-  <text x="1098" y="208" class="box-line">Scan Q_s, s in [tau, t_max]</text>
-  <text x="1098" y="226" class="box-line">t_max = t-1 (vtx) | t (edge)</text>
-  <text x="1098" y="244" class="box-line">Repeat Q_s =&gt; Merge pair</text>
-
-  <!-- Box 5: Ordinary Split -->
-  <rect x="622" y="300" width="252" height="112" rx="9" class="box-ct" />
-  <text x="748" y="324" class="box-title">Ordinary CT Split</text>
-  <text x="748" y="346" class="box-line">H'(sig) &lt;- min(H(sig), t)</text>
-  <text x="748" y="364" class="box-line">Updated ONLY on splits</text>
-  <text x="748" y="382" class="box-line">Children: C U {c_i}, C U {c_j}</text>
-  <text x="748" y="400" class="box-line">Push feasible children to OPEN</text>
-
-  <!-- Box 6: Merge-and-Restart -->
-  <rect x="960" y="300" width="276" height="112" rx="9" class="box-merge" />
-  <text x="1098" y="324" class="box-title">Merge-and-Restart</text>
-  <text x="1098" y="346" class="box-line">m* = sort(m_i U m_j), clear OPEN</text>
-  <text x="1098" y="364" class="box-line">Solve LowLevelSearch(m*, empty)</text>
-  <text x="1098" y="382" class="box-line">None =&gt; Certify NO_SOLUTION</text>
-  <text x="1098" y="400" class="box-line">Else fresh root (reuse unaffected)</text>
-
-  <!-- High-Level Connectors -->
-  <path d="M 280 200 L 329 200" class="edge-main" marker-end="url(#arrow-main)" />
-  <path d="M 450 256 L 450 297" class="edge-bypass" marker-end="url(#arrow-bypass)" />
-  <text x="460" y="281" class="edge-label-bypass">chi = None</text>
-
-  <path d="M 568 200 L 619 200" class="edge-main" marker-end="url(#arrow-main)" />
-  <text x="595" y="190" class="edge-label" text-anchor="middle">chi</text>
-
-  <path d="M 748 144 L 748 122 L 162 122 L 162 141" class="edge-bypass" marker-end="url(#arrow-bypass)" />
-  <text x="560" y="114" class="edge-label-bypass" text-anchor="middle">Helpful bypass (prioritized ahead of equal-cost OPEN)</text>
-
-  <path d="M 874 190 L 957 190" class="edge-main" marker-end="url(#arrow-main)" />
-  <text x="917" y="180" class="edge-label" text-anchor="middle">No bypass</text>
-
-  <path d="M 1010 256 L 1010 278 L 748 278 L 748 297" class="edge-main" marker-end="url(#arrow-main)" />
-  <text x="830" y="271" class="edge-label" text-anchor="middle">No repeat</text>
-
-  <path d="M 1098 256 L 1098 297" class="edge-loop" marker-end="url(#arrow-loop)" />
-  <text x="1108" y="281" class="edge-label-loop">Loop (m_i, m_j)</text>
-
-  <path d="M 622 394 L 204 394 L 204 259" class="edge-main" marker-end="url(#arrow-main)" />
-  <text x="413" y="411" class="edge-label" text-anchor="middle">Push split children (C U {c}, H') to OPEN</text>
-
-  <path d="M 1010 412 L 1010 442 L 118 442 L 118 259" class="edge-loop" marker-end="url(#arrow-loop)" />
-  <text x="413" y="459" class="edge-label-loop" text-anchor="middle">Restart fresh root (new M, empty C, H)</text>
-
-  <!-- Inter-band Invocation Arrows (ReplanAndBypass + Ordinary Split share constrained replan bus; Merge invokes unconstrained) -->
-  <path d="M 874 234 L 917 234 L 917 507" class="edge-ll" marker-end="url(#arrow-ll)" />
-  <path d="M 874 356 L 917 356" class="edge-ll" />
-  <circle cx="917" cy="356" r="3.5" class="marker-ll" />
-  <text x="907" y="497" class="edge-label-ll" text-anchor="end">Constrained replan (m, C_m)</text>
-
-  <path d="M 1168 412 L 1168 507" class="edge-ll" marker-end="url(#arrow-ll)" />
-  <text x="1158" y="497" class="edge-label-ll" text-anchor="end">Unconstrained merge (m*, empty)</text>
-
-  <!-- Lower Band: Two-Phase Complete Joint Low-Level A* -->
-  <rect x="24" y="510" width="1232" height="258" rx="12" class="band-ll" />
-  <text x="44" y="534" class="band-label">TWO-PHASE COMPLETE JOINT LOW-LEVEL A* (low_level.py — Algorithm 3)</text>
-
-  <!-- Box L1: Horizon & Caches -->
-  <rect x="44" y="552" width="240" height="140" rx="9" class="box-ll" />
-  <text x="164" y="576" class="box-title">Horizon &amp; Caches</text>
-  <text x="164" y="598" class="box-line">H_m = max({t : c in C_m}, -1)</text>
-  <text x="164" y="616" class="box-line">HasFuture(t) := (t &lt;= H_m)</text>
-  <text x="164" y="634" class="box-line">SafeTerminal: no g_i @ tau&gt;=t</text>
-  <text x="164" y="652" class="box-line">SIC heuristic: sum dist(v, g)</text>
-  <text x="164" y="670" class="box-line">Result cache (m, C_m, obj)</text>
-
-  <!-- Box L2: Phase 1 -->
-  <rect x="364" y="552" width="246" height="140" rx="9" class="box-ll" />
-  <text x="487" y="576" class="box-title">Phase 1: Time-Expanded A*</text>
-  <text x="487" y="598" class="box-line">State space: (q, t), t &lt;= H_m</text>
-  <text x="487" y="616" class="box-line">SOL cost: Delta_m(q, q')</text>
-  <text x="487" y="634" class="box-line">Wait at g_i: 0 | Step-off: 1</text>
-  <text x="487" y="652" class="box-line">Internal collision &amp; C_m check</text>
-  <text x="487" y="670" class="box-line">Tracks incumbent c_best</text>
-
-  <!-- Box L3: Phase 2 -->
-  <rect x="690" y="552" width="246" height="140" rx="9" class="box-ll" />
-  <text x="813" y="576" class="box-title">Phase 2: ShortestPathNoTime</text>
-  <text x="813" y="598" class="box-line">Timeless A* on finite V^|m|</text>
-  <text x="813" y="616" class="box-line">Identical SOL cost Delta_m</text>
-  <text x="813" y="634" class="box-line">Duplicate-state pruning</text>
-  <text x="813" y="652" class="box-line">Suffix cache (m, q, obj)</text>
-  <text x="813" y="670" class="box-line">Returns optimal suffix or None</text>
-
-  <!-- Box L4: Optimality & Certification -->
-  <rect x="988" y="552" width="248" height="140" rx="9" class="box-ll" />
-  <text x="1112" y="576" class="box-title">Optimality &amp; Certification</text>
-  <text x="1112" y="598" class="box-line">Stop iff c_best &lt;= min f(OPEN)</text>
-  <text x="1112" y="616" class="box-line">Trim trailing goal repeats</text>
-  <text x="1112" y="634" class="box-line">Empty OPEN =&gt; Exact None</text>
-  <text x="1112" y="652" class="box-line">Unconstrained None =&gt; Deadlock</text>
-  <text x="1112" y="670" class="box-line">Supports SOL, SOC &amp; Makespan</text>
-
-  <!-- Low-Level Connectors -->
-  <path d="M 284 622 L 361 622" class="edge-ll-solid" marker-end="url(#arrow-ll)" />
-  <text x="324" y="612" class="edge-label-ll" text-anchor="middle">t &lt;= H_m</text>
-
-  <path d="M 610 622 L 687 622" class="edge-ll-solid" marker-end="url(#arrow-ll)" />
-  <text x="650" y="612" class="edge-label-ll" text-anchor="middle">t &gt; H_m</text>
-
-  <path d="M 936 622 L 985 622" class="edge-ll-solid" marker-end="url(#arrow-ll)" />
-
-  <!-- Bottom Legend Strip -->
-  <rect x="152" y="720" width="14" height="14" rx="3" class="box-ct" />
-  <text x="174" y="731" class="legend-text">Constraint Tree Control</text>
-
-  <rect x="358" y="720" width="14" height="14" rx="3" class="box-bypass" />
-  <text x="380" y="731" class="legend-text">Helpful Bypass / Optimal Solution</text>
-
-  <rect x="618" y="720" width="14" height="14" rx="3" class="box-loop" />
-  <text x="640" y="731" class="legend-text">Joint-Loop Detection</text>
-
-  <rect x="808" y="720" width="14" height="14" rx="3" class="box-merge" />
-  <text x="830" y="731" class="legend-text">Merge-and-Restart</text>
-
-  <rect x="980" y="720" width="14" height="14" rx="3" class="box-ll" />
-  <text x="1002" y="731" class="legend-text">Two-Phase Joint A*</text>
+  <rect x="1" y="1" width="958" height="1152" rx="24" fill="#101b2a" stroke="#304157" stroke-width="2"/>
+  <!-- High-level search -->
+  <rect class="terminal" x="290" y="24" width="380" height="60" rx="30"/>
+  <g transform="translate(336 54)" fill="none" stroke="#139d8d" stroke-width="3.5" stroke-linecap="round">
+    <path d="M-14 10h4q9 0 9-10t9-10h6"/>
+    <circle cx="-14" cy="10" r="5" fill="#dae8fa"/>
+    <circle cx="14" cy="-10" r="5" fill="#dae8fa"/>
+  </g>
+  <text class="label reverse" x="505" y="62">Plan each agent’s path</text>
+  <g class="neutral">
+    <path d="M480 84v23" fill="none" stroke="#c1d4ea" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#c1d4ea" transform="translate(480 114)"/>
+  </g>
+  <rect class="pool" x="282" y="118" width="396" height="80" rx="16"/>
+  <text class="label ink" x="480" y="150">Pop the cheapest OPEN node</text>
+  <text class="detail" x="480" y="178">Use SOL, SOC or makespan</text>
+  <g class="neutral">
+    <path d="M480 199v15" fill="none" stroke="#c1d4ea" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#c1d4ea" transform="translate(480 221)"/>
+    <text class="heading ink" x="480" y="256">Find the first conflict</text>
+    <text class="detail" x="480" y="283">Check vertices before edge swaps at each step.</text>
+    <path d="M637 246h72" fill="none" stroke="#c1d4ea" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#c1d4ea" transform="translate(716 246) rotate(-90)"/>
+    <text class="route" x="676" y="231">None</text>
+    <rect class="terminal" x="720" y="219" width="184" height="54" rx="27"/>
+    <text x="812" y="253" class="reverse" font-size="21" font-weight="650" text-anchor="middle">Optimal paths</text>
+  </g>
+  <!-- Both conflicts are shown at the same timestep. -->
+  <g class="teal">
+    <path d="M449 296q0 15-17 15H270q-20 0-20 20" fill="none" stroke="#57e0cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#57e0cb" transform="translate(250 337)"/>
+    <text class="heading" x="250" y="371">Vertex conflict</text>
+    <text class="detail" x="250" y="398">Two agents enter the same cell.</text>
+    <g transform="translate(250 481)">
+      <g stroke-width="1.5" opacity=".34" transform="translate(0 0)" fill="none" stroke="#57e0cb" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="-105" y="-63" width="210" height="126" rx="10"/>
+        <path d="M-63-63V63M-21-63V63M21-63V63M63-63V63M-105-21H105M-105 21H105"/>
+      </g>
+      <path d="M-84-42h22q20 0 20 21t20 21h22" stroke-width="5" fill="none" stroke="#57e0cb" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(-84 -42)">
+        <circle r="14" fill="#57e0cb" opacity=".17"/>
+        <circle r="8" stroke="#101b2a" stroke-width="2" fill="#57e0cb"/>
+      </g>
+      <g class="blue">
+        <path d="M84 42H64q-22 0-22-21T21 0H0" stroke-width="5" fill="none" stroke="#8eb5ff" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(84 42)">
+          <circle r="14" fill="#8eb5ff" opacity=".17"/>
+          <circle r="8" stroke="#101b2a" stroke-width="2" fill="#8eb5ff"/>
+        </g>
+      </g>
+      <circle r="16" fill="#412e29" stroke="#ffad79" stroke-width="2.4"/>
+      <path d="M-6-6 6 6M-6 6 6-6" fill="none" stroke="#ffad79" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <path d="M250 558v36q0 20 20 20h23" fill="none" stroke="#57e0cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#57e0cb" transform="translate(300 614) rotate(-90)"/>
+  </g>
+  <g class="blue">
+    <path d="M511 296q0 15 17 15h162q20 0 20 20" fill="none" stroke="#8eb5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#8eb5ff" transform="translate(710 337)"/>
+    <text class="heading" x="710" y="371">Edge swap</text>
+    <text class="detail" x="710" y="398">Two agents trade adjacent cells.</text>
+    <g transform="translate(710 481)">
+      <g stroke-width="1.5" opacity=".34" transform="translate(0 0)" fill="none" stroke="#8eb5ff" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="-105" y="-63" width="210" height="126" rx="10"/>
+        <path d="M-63-63V63M-21-63V63M21-63V63M63-63V63M-105-21H105M-105 21H105"/>
+      </g>
+      <g class="teal">
+        <path d="M-42-11v-17q0-13 13-13h16Q0-41 0-28v9" fill="none" stroke="#57e0cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+        <path d="M-7 -10 0 2 7 -10Z" fill="#57e0cb" transform="translate(0 -12)"/>
+        <g transform="translate(-42 0)">
+          <circle r="14" fill="#57e0cb" opacity=".17"/>
+          <circle r="8" stroke="#101b2a" stroke-width="2" fill="#57e0cb"/>
+        </g>
+      </g>
+      <path d="M0 11v17q0 13-13 13h-16q-13 0-13-13v-9" fill="none" stroke="#8eb5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+      <path d="M-7 -10 0 2 7 -10Z" fill="#8eb5ff" transform="translate(-42 12) rotate(180)"/>
+      <g transform="translate(0 0)">
+        <circle r="14" fill="#8eb5ff" opacity=".17"/>
+        <circle r="8" stroke="#101b2a" stroke-width="2" fill="#8eb5ff"/>
+      </g>
+      <path d="M-21-17v34" stroke="#ffad79" stroke-linecap="round" stroke-width="5"/>
+    </g>
+    <path d="M710 558v36q0 20-20 20h-23" fill="none" stroke="#8eb5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#8eb5ff" transform="translate(660 614) rotate(90)"/>
+  </g>
+  <!-- Bypasses preserve branch history. Only splits change the stored time. -->
+  <rect class="pool" x="304" y="571" width="352" height="86" rx="16"/>
+  <text class="label ink" x="480" y="606">Try a helpful bypass</text>
+  <text class="detail" x="480" y="635">Same cost, fewer conflicts</text>
+  <g class="orange">
+    <path d="M304 638H58q-26 0-26-26V184q0-26 26-26h213" fill="none" stroke="#ffad79" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" stroke-dasharray="8 8"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#ffad79" transform="translate(278 158) rotate(-90)"/>
+    <text class="route" x="139" y="622">Bypass works</text>
+    <text class="detail" x="166" y="667">Keep the branch history</text>
+    <text class="route" x="162" y="141">Return to OPEN</text>
+  </g>
+  <g class="neutral">
+    <path d="M480 658v40" fill="none" stroke="#c1d4ea" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#c1d4ea" transform="translate(480 705)"/>
+    <text class="route" x="552" y="689">No bypass</text>
+    <text class="heading ink" x="480" y="738">Do the groups repeat a joint state?</text>
+    <text class="detail" x="480" y="767">Check the interval from an earlier split on the same conflict.</text>
+  </g>
+  <g class="teal">
+    <path d="M442 781q0 15-18 15H270q-20 0-20 20" fill="none" stroke="#57e0cb" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#57e0cb" transform="translate(250 822)"/>
+    <text class="route" x="198" y="805">No</text>
+    <rect class="teal-panel" x="64" y="826" width="372" height="106" rx="14"/>
+    <text class="label ink" x="250" y="859">Split the constraint tree</text>
+    <text class="detail" x="250" y="887">Save the earliest split time.</text>
+    <text class="detail" x="250" y="913">Queue feasible children.</text>
+  </g>
+  <g class="blue">
+    <path d="M518 781q0 15 18 15h154q20 0 20 20" fill="none" stroke="#8eb5ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#8eb5ff" transform="translate(710 822)"/>
+    <text class="route" x="762" y="805">Yes</text>
+    <rect class="blue-panel" x="524" y="826" width="372" height="106" rx="14"/>
+    <text class="label ink" x="710" y="859">Merge the pair</text>
+    <text class="detail" x="710" y="887">Plan without constraints.</text>
+    <text class="detail" x="710" y="913">If infeasible, return no solution.</text>
+  </g>
+  <g class="orange">
+    <path d="M64 879H54q-22 0-22-22V612" fill="none" stroke="#ffad79" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" stroke-dasharray="8 8"/>
+    <path d="M896 879h10q22 0 22-22V184q0-26-26-26H689" fill="none" stroke="#ffad79" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" stroke-dasharray="8 8"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#ffad79" transform="translate(682 158) rotate(90)"/>
+    <text class="route" x="801" y="141">Restart if feasible</text>
+  </g>
+  <!-- The same low-level planner supports root paths, replans and restarts. -->
+  <rect x="30" y="960" width="900" height="168" rx="18" fill="#152438" stroke="#304157" stroke-width="1.8"/>
+  <text class="label ink" x="480" y="995">Joint A* for each planning call</text>
+  <g class="teal">
+    <text class="label" x="250" y="1036">Time-expanded search</text>
+    <text class="detail" x="250" y="1066">Track time through the last constraint.</text>
+    <text class="detail" x="250" y="1094">Check future goal restrictions.</text>
+  </g>
+  <g class="neutral">
+    <path d="M449 1028h53" fill="none" stroke="#c1d4ea" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <path d="M-7 -10 0 2 7 -10Z" fill="#c1d4ea" transform="translate(509 1028) rotate(-90)"/>
+  </g>
+  <g class="blue">
+    <text class="label" x="710" y="1036">Timeless search</text>
+    <text class="detail" x="710" y="1066">Search finite joint configurations.</text>
+    <text class="detail" x="710" y="1094">Prune repeats and cache suffixes.</text>
+  </g>
 </svg>
