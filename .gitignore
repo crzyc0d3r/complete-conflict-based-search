@@ -1,0 +1,24 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments and local secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Databases, logs, and generated artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+dist/
+build/
+*.egg-info/
+.repo-meta.json

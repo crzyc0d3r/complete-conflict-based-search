@@ -1,0 +1,2 @@
+# Pure Python 3 standard library implementation (Python >= 3.10).
+# No external third-party runtime or test dependencies are required.
