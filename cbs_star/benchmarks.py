@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Iterable, Sequence
 
-from .cbs_star import CBSStarSolver, PrioritizedPlanner, SolveResult, StandardCBSSolver
+from .cbs_star import CBSStarSolver, PrioritizedPlanner, StandardCBSSolver
 from .mapf_types import Coord, GridMap, MAPFInstance, Objective, verify_solution
 
 UNSOLVABLE_CLASSES: tuple[str, ...] = (

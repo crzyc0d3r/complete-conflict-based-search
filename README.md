@@ -125,6 +125,15 @@ c_{\mathrm{best}}\le\min_{n\in\mathrm{OPEN}}f(n)
 | [tests/test_low_level.py](tests/test_low_level.py) | Unit tests for $`H_m`$, `SafeTerminal`, delayed goal constraints, Phase 2 incumbent optimality, Phase 2 completeness, caches, and cross-checks against `brute_force_joint_bfs`. |
 | [tests/test_cbs_star.py](tests/test_cbs_star.py) | Unit tests for `DetectJointLoop` off-by-one rules ($`t - 1`$ vs $`t`$), goal-clamped tracking, `ReplanAndBypass` immutability and heap priority, non-loop repeated-signature invariance, unaffected-path reuse, and `PYTHONHASHSEED` determinism. |
 | [tests/test_benchmarks.py](tests/test_benchmarks.py) | End-to-end verification of all 66 unsolvable instances ($`k = 2, \ldots, 12`$) and all 29 solvable grid benchmarks across SOL, SOC, and makespan. |
+| [use_cases/__init__.py](use_cases/__init__.py) | Registry and public exports for the three practical operational CBS* use-case workflows. |
+| [use_cases/__main__.py](use_cases/__main__.py) | CLI entrypoint (`python -m use_cases`) supporting human-readable reports, `--use-case <slug>`, and `--json`. |
+| [use_cases/_common.py](use_cases/_common.py) | Shared strict input validation, deterministic serialization, multi-order `PrioritizedPlanner` runner, and `verify_solution` oracle helpers. |
+| [use_cases/warehouse_amr_dispatch.py](use_cases/warehouse_amr_dispatch.py) | Warehouse AMR narrow-aisle dispatch, priority-inversion resolution, blocked-bay deadlock pre-flight audit, and automated bay-reopen / core-AMR deferral remediation. |
+| [use_cases/fab_oht_interchange.py](use_cases/fab_oht_interchange.py) | Semiconductor fab cleanroom OHT dual-bay interchange scheduling (distinct SOL vs. makespan Pareto trade-offs & SLA tracking), closed-loop intrabay rail gridlock certification, and SLA-slack lot-split recovery. |
+| [use_cases/hospital_courier_staging.py](use_cases/hospital_courier_staging.py) | Hospital autonomous courier multi-objective (SOL/SOC/makespan) policy coordinator, `SafeTerminal` parked-dock yield, and sterile airlock minimal two-wave staging via best-first deadlock-core peeling. |
+| [benchmarks/__init__.py](benchmarks/__init__.py) | Offline use-case benchmark package exports. |
+| [benchmarks/bench_use_cases.py](benchmarks/bench_use_cases.py) | Offline latency, throughput, caller-safe `tracemalloc` memory, fair-baseline, and independent-oracle benchmark runner (`python -m benchmarks.bench_use_cases`). |
+| [tests/test_use_cases.py](tests/test_use_cases.py) | Unit tests covering all three practical use cases, exact oracle verification, counter-lexicographic ranking and mutation sensitivity, caller-safe `tracemalloc`, strict input validation, defensive isolation, `PYTHONHASHSEED` determinism, and CLI JSON contracts. |
 
 ## Setup & Usage
 
@@ -168,6 +177,54 @@ python -m cbs_star solve --preset delayed_goal_step_off --objective soc
 python -m cbs_star solve --preset repeated_sig_non_loop --json
 python -m cbs_star solve --preset cycle_leaf_swap_k6 --solver cbs_star
 ```
+
+## Practical Use Cases
+
+Beyond synthetic MAPF presets, the repository includes three standalone, domain-grounded operational workflows under [use_cases/](use_cases/__init__.py) with custom domain layouts that exercise `CBSStarSolver`, `StandardCBSSolver`, `PrioritizedPlanner`, `explain_deadlock_core`, and `verify_solution` end-to-end with reusable typed inputs:
+
+1. **Warehouse AMR Narrow-Aisle Dispatch & Deadlock Pre-Flight Audit** ([use_cases/warehouse_amr_dispatch.py](use_cases/warehouse_amr_dispatch.py), slug: `warehouse_amr_dispatch`)
+   - **Solvable narrow-aisle dispatch**: coordinates 3 AMRs across a 7-cell shelving aisle with a recessed 2-deep passing bay (`(1, 3)`–`(2, 3)`) alongside 3 varied independent parallel fulfillment aisles. `CBSStarSolver` finds the exact optimal SOL plan (`cost = 36`, utilizing both passing-bay cells across `4` visits in `41` CT expansions with `5` helpful bypasses vs. `206` expansions for `StandardCBSSolver(use_bypass=True)` — a **5.02×** expansion reduction), while `PrioritizedPlanner` solves **0 / 6** aisle priority orderings (failing on all 6).
+   - **Blocked-bay deadlock audit & remediation**: evaluates a 5-cell asymmetric loading T-aisle (`2` free cells) where maintenance closed adjacent alcove `(0, 3)` leaving only north bay `(0, 2)`. `CBSStarSolver` certifies `NO_SOLUTION` via `DetectJointLoop` and `Merge-and-Restart` with `max_meta_agent_size = 3` (diagnosing `AMR-L1`, `AMR-L2`, `AMR-L3` by domain ID and keeping all 3 parallel fulfillment aisles uncoupled), while `StandardCBSSolver(use_bypass=True)` hits `NODE_LIMIT` at `250` expansions. Both automated remediations — scanning `blocked_bays` to reopen `(0, 3)` (`SOL = 25`) and scanning deadlock-core AMRs ranked by `(priority, amr_id)` descending to defer `AMR-L3` (`SOL = 24`) — produce independently verified optimal `SOLVED` plans.
+
+2. **Semiconductor Fab OHT Closed-Loop & Tool-Spur Interchange Scheduler** ([use_cases/fab_oht_interchange.py](use_cases/fab_oht_interchange.py), slug: `fab_oht_interchange`)
+   - **Dual-bay interchange Pareto SOL vs. makespan trade-off**: schedules 5 cleanroom Overhead Hoist Transport (OHT) wafer-FOUP transfers across a single-connected 6×9 dual-bay rail interchange (`upper_litho_loop` + `lower_metrology_bay` + tool spur, validated against `FabRailLayout.bay_zones`). `SOL` and `MAKESPAN` yield genuinely distinct Pareto-optimal schedules: `SOL` minimizes total OHT steps (`sol = 24`, `makespan = 9`, `2` bypasses, `4 / 5` SLAs met as `OHT-02` dips into `(1, 2)` and `OHT-01` misses its tight 8-step lithography SLA by 1 step), while `MAKESPAN` yields `OHT-02` south into the central interbay bridge `(3, 4)` (`makespan = 8`, `sol = 26`, `4` bypasses) so `OHT-01` clears row 2 in 8 steps and meets **5 / 5** FOUP cycle-time SLAs. Across both objectives, CBS* matches `StandardCBSSolver(use_bypass=True)` exact optimal costs while cutting combined CT expansions from `551` to `179` (**3.08×** fewer expansions, driven primarily by CBS* merge-and-restart alongside `2` SOL + `4` makespan helpful bypasses accepted).
+   - **Closed-loop intrabay rail gridlock audit & SLA-slack lot-split recovery**: certifies `NO_SOLUTION` on a 10-cell closed-loop intrabay OHT monorail (`max_meta_agent_size = 3`, isolating `OHT-S1`, `OHT-S2`, `OHT-S3`) without coupling any of 3 staggered independent 2×2 background tool-bay loops, contrasts against `StandardCBSSolver(use_bypass=True)` hitting `NODE_LIMIT` at `250` expansions, and defers the core lot with the highest true unconstrained SLA slack (`sla_steps - dist_to_goal`: `OHT-S3` / `LOT-203` transferring `(2, 2) -> (2, 1)` with `10 - 1 = 9` > `11 - 3 = 8`) into a verified `SOLVED` schedule (`SOL = 16`).
+
+3. **Hospital Autonomous Courier Multi-Objective & Airlock Staging Coordinator** ([use_cases/hospital_courier_staging.py](use_cases/hospital_courier_staging.py), slug: `hospital_courier_staging`)
+   - **Strict 3-way multi-objective separation**: optimizes the same 5-courier two-wing hospital floor under all three CBS* objectives, proving strict policy trade-offs — `SOL` minimizes active steps (**24** vs. 26/25), `SOC` minimizes sum of permanent arrivals (**26** vs. 28/29), and `MAKESPAN` minimizes worst-case STAT completion (**7** vs. 8/10) — all matching `StandardCBSSolver(use_bypass=True)` exact optimal costs.
+   - **`SafeTerminal` parked-dock yield**: coordinates an ICU corridor where a parked pharmacy courier (`CR-DOCK-01`) performs **2** `SafeTerminal` dock step-offs into an alcove so opposing STAT couriers can pass (`SOL = 18`, `SOC = 23`; `29` vs. `136` CBS+Bypass expansions on SOL; default-order `PrioritizedPlanner` fails, solving `1 / 6` orders).
+   - **T-shaped sterile airlock deadlock & minimal two-wave staging**: certifies `NO_SOLUTION` on an over-subscribed T-shaped sterile airlock with a 2-cell east decontamination vestibule (`max_meta_agent_size = 3`, isolating `CR-AIR-E`, `CR-AIR-S`, `CR-AIR-V` while keeping 3 varied independent ward corridors uncoupled) and runs best-first deadlock-core hitting-set peeling (ordered by Wave 2 cardinality, fewest STAT deferrals, and sorted courier IDs) to synthesize a verified two-wave schedule holding back only the single non-STAT airlock courier (`CR-AIR-E`) for Wave 2 while keeping all 3 STAT airlock couriers and all 3 ward wings (`6` couriers total) in Wave 1 (under the operational assumption that Wave 2 begins after all Wave 1 couriers finish and vacate the airlock).
+
+Run all practical use cases (human-readable or deterministic JSON):
+
+```bash
+python -m use_cases
+python -m use_cases --json
+python -m use_cases --use-case warehouse_amr_dispatch --json
+```
+
+## Benchmarks
+
+Run the offline practical use-case benchmark suite (`--runs 20 --seed 42 --warmup 2` by default):
+
+```bash
+python -m benchmarks.bench_use_cases --runs 20 --seed 42
+python -m benchmarks.bench_use_cases --json --runs 20 --seed 42
+```
+
+Each benchmark measures:
+- **End-to-end CBS\* operational workflow** latency (`time.perf_counter()` mean/p50/p95, throughput, and GC-stabilized caller-safe `tracemalloc` peak memory).
+- **Apples-to-apples solvable comparison** over the same full `--runs` and `--warmup` iterations on the exact same prebuilt solvable `MAPFInstance`(s), comparing `CBSStarSolver(use_bypass=True, cap=1000)` directly against `StandardCBSSolver(use_bypass=True, cap=1000)` (including symmetric solvable `cbs_star_solvable_peak_memory_kb` vs. `baseline_peak_memory_kb`) plus a `StandardCBSSolver(use_bypass=False)` ablation. On `hospital_courier_staging`, the symmetric solvable suite covers the 3 multi-objective solves (`SOL`/`SOC`/`makespan`) plus `dock_yield` (`SOL`) and intentionally excludes `dock_yield` (`SOC`) because `StandardCBSSolver(use_bypass=True, cap=1000)` hits `NODE_LIMIT` on `dock_yield` `SOC` (omitting it prevents mixing cap spin-time into solvable speedups; `dock_yield` `SOC` is still solved and oracle-verified in the end-to-end workflow).
+- **Separate deadlock certification comparison** (`CBSStarSolver` time-to-certify `NO_SOLUTION` vs. `StandardCBSSolver(use_bypass=True, cap=250)` hitting `NODE_LIMIT`, measured over `min(runs, 5)` repetitions with `min(warmup, 1)` warmup) and seeded 6-order `PrioritizedPlanner` sweeps.
+- **Independent oracle verification**: every returned trajectory, baseline reference plan, remediation, lot-split, two-wave fleet partition (non-empty, duplicate-free, pairwise disjoint, full-fleet union), and `meta_partition` singleton isolation is re-verified directly from decoded coordinates via `verify_solution`, `first_conflict`, and `evaluate_solution_cost`.
+
+Measured offline results (`python -B -W error -m benchmarks.bench_use_cases --json --runs 20 --seed 42`, deterministic quality metrics, pure Python stdlib; wall-clock timings vary by host CPU):
+
+| Use Case | Workflow Mean / p50 / p95 (ms) | Throughput (ops/s) | Peak Mem (KB) | Solvable CBS\* vs. CBS+Bypass (ms) | Solvable Expansion & Deadlock Audit Highlights |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| `warehouse_amr_dispatch` | 25.87 / 25.79 / 26.37 | 38.7 | 320.8 | 16.28 vs. 34.30 (**2.11× faster**; 2.04× vs. no-bypass) | Exact optimal SOL (`36`, `41` vs. `206` CBS+Bypass exp — **5.02×** fewer; solvable mem `303.4` vs. `373.2 KB`); Prioritized solves `0/6`; deadlock certified in `6.23 ms` (`max_meta=3`, 3 distractor aisles isolated) while CBS+Bypass hits `NODE_LIMIT`; `2/2` remediations verified. |
+| `fab_oht_interchange` | 49.84 / 49.57 / 51.20 | 20.1 | 440.6 | 26.03 vs. 61.15 (**2.35× faster**; 2.27× vs. no-bypass) | Distinct Pareto SOL (`24`, `ms=9`, `2` bypasses, `4/5` SLAs) & makespan (`8`, `sol=26`, `4` bypasses, `5/5` SLAs), `179` vs. `551` CBS+Bypass exp (**3.08×** fewer; solvable mem `294.7` vs. `467.2 KB`); closed-loop rail certified in `19.71 ms` (`max_meta=3`, 3 bg bays isolated) while CBS+Bypass hits `NODE_LIMIT`; SLA-slack lot-split verified. |
+| `hospital_courier_staging` | 60.39 / 60.22 / 61.81 | 16.6 | 670.5 | 16.40 vs. 24.95 (**1.52× faster**; 1.60× vs. no-bypass) | All 3 objectives strictly separated & optimal (`SOL=24`, `SOC=26`, `MS=7`), `2` `SafeTerminal` dock step-offs (`SOL=18`, `SOC=23`; `29` vs. `136` CBS+Bypass exp on `dock_yield` SOL; `50` vs. `162` combined across the 4-solve solvable suite — **3.24×** fewer; solvable mem `322.2` vs. `316.9 KB`; default Prioritized fails); T-airlock certified in `24.80 ms` (`max_meta=3`, 3 wards isolated) + full-fleet disjoint two-wave staging (`6` + `1`) verified while CBS+Bypass hits `NODE_LIMIT`. |
 
 ## Running the Test Suite
 
