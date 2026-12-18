@@ -300,6 +300,14 @@ class TestSolvableInvarianceAndEdgeCases(unittest.TestCase):
         outputs: list[dict[str, object]] = []
         for seed in ("1", "42"):
             env = dict(os.environ)
+            for key in (
+                "OPENAI_API_KEY",
+                "ANTHROPIC_API_KEY",
+                "GEMINI_API_KEY",
+                "GOOGLE_API_KEY",
+                "AZURE_OPENAI_API_KEY",
+            ):
+                env.pop(key, None)
             env["PYTHONHASHSEED"] = seed
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             env["PYTHONUTF8"] = "1"
@@ -309,6 +317,7 @@ class TestSolvableInvarianceAndEdgeCases(unittest.TestCase):
                 env=env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=True,
             )
             payload = json.loads(proc.stdout)
